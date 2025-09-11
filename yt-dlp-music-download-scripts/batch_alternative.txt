@@ -1,0 +1,60 @@
+@echo off
+REM Script batch per download playlist YouTube
+REM Salva come: download_playlist.bat
+
+setlocal EnableDelayedExpansion
+
+REM Configurazione - MODIFICA QUESTI VALORI
+set "PLAYLIST_URL=https://www.youtube.com/playlist?list=YOUR_PLAYLIST_ID"
+set "OUTPUT_DIR=downloaded_music"
+
+REM Crea directory se non esiste
+if not exist "%OUTPUT_DIR%" mkdir "%OUTPUT_DIR%"
+
+REM File di log e archivio
+set "LOG_FILE=%OUTPUT_DIR%\download_log.txt"
+set "ARCHIVE_FILE=%OUTPUT_DIR%\downloaded_archive.txt"
+
+echo ===============================================
+echo DOWNLOAD PLAYLIST YOUTUBE
+echo ===============================================
+echo URL: %PLAYLIST_URL%
+echo Directory: %OUTPUT_DIR%
+echo ===============================================
+
+REM Log inizio
+echo [%date% %time%] Inizio download >> "%LOG_FILE%"
+
+REM Comando yt-dlp
+yt-dlp ^
+    --extract-flat ^
+    --no-warnings ^
+    --ignore-errors ^
+    --continue ^
+    --no-overwrites ^
+    --download-archive "%ARCHIVE_FILE%" ^
+    --output "%OUTPUT_DIR%\%%(uploader)s - %%(title)s.%%(ext)s" ^
+    --format "bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio" ^
+    --embed-metadata ^
+    --add-metadata ^
+    --sleep-interval 1 ^
+    --max-sleep-interval 3 ^
+    --retries 10 ^
+    --fragment-retries 10 ^
+    --retry-sleep 5 ^
+    --concurrent-fragments 3 ^
+    --throttled-rate 100K ^
+    --playlist-start 1 ^
+    --playlist-end 2400 ^
+    --verbose ^
+    "%PLAYLIST_URL%" >> "%LOG_FILE%" 2>&1
+
+REM Log fine
+echo [%date% %time%] Download completato >> "%LOG_FILE%"
+
+echo ===============================================
+echo DOWNLOAD COMPLETATO!
+echo Controlla il file di log: %LOG_FILE%
+echo ===============================================
+
+pause
